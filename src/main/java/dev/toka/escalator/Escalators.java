@@ -85,7 +85,7 @@ final class Escalators {
                 for (int w = 0; w < path.width(); w++)
                     for (int j = 0; j < other.steps(); j++)
                         for (int v = 0; v < other.width(); v++)
-                            if (path.blockX(i, w) == other.blockX(j, v) && path.columnY(i) == other.columnY(j) && path.blockZ(i, w) == other.blockZ(j, v))
+                            if (path.blockX(i, w) == other.blockX(j, v) && path.blockY(i) == other.blockY(j) && path.blockZ(i, w) == other.blockZ(j, v))
                                 return entry.getKey();
         }
         return null;
@@ -111,7 +111,7 @@ final class Escalators {
             var one = new LinkedHashMap<String, Object>();
             one.put("world", e.world());
             one.put("start", List.of(p.x(), p.y(), p.z()));
-            one.put("end", List.of(p.blockX(last, side), p.columnY(last), p.blockZ(last, side)));
+            one.put("end", List.of(p.blockX(last, side), p.blockY(last), p.blockZ(last, side)));
             one.put("axis", p.alongX() ? "x" : "z");
             one.put("shape", p.shape());
             one.put("down", p.down());

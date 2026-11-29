@@ -17,23 +17,27 @@ public class PathTest {
 
     /** Builds columns along x from (0, 64, z) and returns the traced result. */
     private Path.Result build(String shape, int z, boolean down) {
-        int y = 64;
+        int y = 64, first = shape.startsWith("U") ? 65 : 64;
         for (int i = 0; i < shape.length(); i++) {
             if (i > 0 && shape.charAt(i) == 'S') y++;
-            world.put(List.of(i, y, z), shape.charAt(i));
+            world.put(List.of(i, shape.charAt(i) == 'U' ? y + 1 : y, z), Path.found(shape.charAt(i)));
         }
-        int[] low = {0, 64, z}, high = {shape.length() - 1, y, z};
+        int[] low = {0, first, z}, high = {shape.length() - 1, shape.endsWith("U") ? y + 1 : y, z};
         return Path.trace(cells, down ? high : low, down ? low : high);
     }
 
     @Test public void flatEndsAndMiddleAreFollowed() {
-        for (String shape : List.of("SSSS", "FSSSF", "SSFSS", "FFSSFSSFF")) {
+        for (String shape : List.of("SSSS", "FSSSF", "SSFSS", "FFSSFSSFF", "USSSL", "FSSUSS", "FSSSU")) {
             world.clear();
-            Path path = build(shape, 0, false).path();
+            Path.Result result = build(shape, 0, false);
+            assertNotNull(shape + " " + java.util.Arrays.toString(result.wrong()), result.path());
+            Path path = result.path();
             assertEquals(shape, path.shape());
             assertEquals(1, path.rise());
         }
+        world.clear();
         assertEquals(-1, build("FSSF", 0, true).path().rise());
+        world.clear();
         assertEquals(0, build("FFFF", 9, false).path().rise());
     }
 
@@ -68,19 +72,25 @@ public class PathTest {
     }
 
     @Test public void ridesFromEndToEnd() {
-        for (String shape : List.of("SSSSS", "FSSSF", "SSFSS", "FFFF", "FFSFFSF")) {
+        for (String shape : List.of("SSSSS", "FSSSF", "SSFSS", "FFFF", "FFSFFSF", "UUUU", "USSSL", "FSSSU", "SSUSS", "SSSL")) {
             world.clear();
-            Path path = build(shape, 0, false).path();
+            Path.Result result = build(shape, 0, false);
+            assertNotNull(shape + " " + java.util.Arrays.toString(result.wrong()), result.path());
+            Path path = result.path();
             ride(path);
             ride(path.reversed());
         }
+    }
+
+    private static double top(char letter, double stair) {
+        return letter == 'F' ? 1 : letter == 'L' ? 0.5 : letter == 'U' ? 1.5 : stair;
     }
 
     /** Applies the motion from the entry edge until it stops, which must be past the far edge at floor height. */
     private static void ride(Path path) {
         int last = path.steps() - 1, from = path.down() ? last : 0, to = path.down() ? 0 : last;
         double x = path.down() ? last + 0.95 : 0.05, z = 0.5;
-        double y = path.columnY(from) + (path.shape().charAt(from) == 'F' || path.down() ? 1 : 0.5);
+        double y = path.columnY(from) + top(path.shape().charAt(from), path.down() ? 1 : 0.5);
         double[] motion;
         int ticks = 0;
         for (; ticks < 300 && (motion = path.motion(x, y, z, 0.1)) != null; ticks++) {
@@ -90,6 +100,6 @@ public class PathTest {
         }
         String what = path.shape() + (path.down() ? " down" : " up") + " at " + x + ", " + y;
         assertTrue(what, path.down() ? x < 0.01 : x >= last + 0.99);
-        assertEquals(what, path.columnY(to) + 1, y, 0.65);
+        assertEquals(what, path.columnY(to) + top(path.shape().charAt(to), 1), y, 0.65);
     }
 }

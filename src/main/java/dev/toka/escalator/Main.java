@@ -1,7 +1,6 @@
 package dev.toka.escalator;
 
 import cn.nukkit.Player;
-import cn.nukkit.block.BlockStairs;
 import cn.nukkit.command.Command;
 import cn.nukkit.command.CommandSender;
 import cn.nukkit.event.EventHandler;
@@ -54,7 +53,7 @@ public final class Main extends PluginBase implements Listener {
     }
 
     double defaultSpeed() {
-        return Escalators.clampSpeed(getConfig().getDouble("speed", 2));
+        return Escalators.clampSpeed(getConfig().getDouble("speed", 3));
     }
 
     private void tell(CommandSender sender, String key, Object... args) {
@@ -170,7 +169,8 @@ public final class Main extends PluginBase implements Listener {
         if (pick == null) return;
         event.setCancelled(true);
         var block = event.getBlock();
-        if (!(block instanceof BlockStairs) && !Stairs.isFloor(block)) {
+        if (Stairs.isCarpet(block)) block = block.down();
+        if (!Stairs.isFloor(block)) {
             tell(player, "create.notFloor");
             return;
         }
