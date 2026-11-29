@@ -46,6 +46,9 @@ public final class Main extends PluginBase implements Listener {
         carrier = new Carrier(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().scheduleRepeatingTask(this, carrier::tick, 1);
+        var completion = new Completion(this);
+        completion.refresh();
+        getServer().getScheduler().scheduleRepeatingTask(this, completion::refresh, 100);
     }
 
     Escalators escalators() {
