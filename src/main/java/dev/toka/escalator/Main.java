@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class Main extends PluginBase implements Listener {
     private static final String ADMIN = "tokaescalator.admin";
@@ -70,7 +71,7 @@ public final class Main extends PluginBase implements Listener {
         try {
             switch (action) {
                 case "help" -> messages.lines("help").forEach(sender::sendMessage);
-                case "create" -> create(sender, args[1]);
+                case "create" -> create(sender, args.length > 1 ? args[1] : randomName());
                 case "cancel" -> {
                     if (sender instanceof Player player) picks.remove(player.getUniqueId());
                     tell(sender, "create.cancelled");
@@ -93,6 +94,15 @@ public final class Main extends PluginBase implements Listener {
             tell(sender, "cmd.usage");
         }
         return true;
+    }
+
+    /** A short unused name for an escalator created without one. */
+    private String randomName() {
+        String name;
+        do {
+            name = String.format("e%04x", ThreadLocalRandom.current().nextInt(0x10000));
+        } while (escalators.get(name) != null);
+        return name;
     }
 
     private void create(CommandSender sender, String name) {

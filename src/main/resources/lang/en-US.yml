@@ -1,6 +1,6 @@
 help:
   - "§e=== Escalators ==="
-  - "§e/escalator create <name> §7- §bright-click the start stair, then the end stair"
+  - "§e/escalator create [name] §7- §bright-click the start stair, then the end stair"
   - "§e/escalator cancel §7- §bstop creating"
   - "§e/escalator reverse <name> §7- §bswap direction"
   - "§e/escalator speed <name> <blocks per second|default> §7- §bset speed"

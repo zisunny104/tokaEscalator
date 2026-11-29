@@ -1,6 +1,6 @@
 help:
   - "§e=== 手扶梯 ==="
-  - "§e/escalator create <名稱> §7- §b依序右鍵起點與終點的樓梯，往終點方向運送"
+  - "§e/escalator create [名稱] §7- §b依序右鍵起點與終點的樓梯，往終點方向運送"
   - "§e/escalator cancel §7- §b放棄建立"
   - "§e/escalator reverse <名稱> §7- §b反向"
   - "§e/escalator speed <名稱> <每秒格數|default> §7- §b調整速度"

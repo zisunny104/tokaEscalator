@@ -10,7 +10,7 @@
 
 ## 建立
 
-1. `/escalator create <名稱>`
+1. `/escalator create [名稱]`（不給名稱時自動產生，之後用 `list` 查看）
 2. 右鍵起點那一階樓梯。
 3. 右鍵終點那一階樓梯。
 
@@ -29,7 +29,7 @@
 
 | 指令 | 說明 |
 | --- | --- |
-| `/escalator create <名稱>`、`cancel` | 建立、放棄 |
+| `/escalator create [名稱]`、`cancel` | 建立、放棄 |
 | `/escalator reverse <名稱>` | 反向 |
 | `/escalator speed <名稱> <0.5–6\|default>` | 每秒格數 |
 | `/escalator delete <名稱>` | 刪除，不動方塊 |
