@@ -4,7 +4,7 @@ help:
   - "§e/escalator cancel §7- §b放棄建立"
   - "§e/escalator reverse <名稱> §7- §b反向"
   - "§e/escalator speed <名稱> <每秒格數|default> §7- §b調整速度"
-  - "§e/escalator delete [名稱] §7- §b刪除；不給名稱時刪腳下那條"
+  - "§e/escalator delete [名稱] §7- §b刪除；不給名稱時刪腳下那條（remove 亦可）"
   - "§e/escalator list|reload §7- §b列出／重新讀取"
 cmd:
   noPermission: "§c您沒有權限。"

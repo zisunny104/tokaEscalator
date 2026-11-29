@@ -77,7 +77,7 @@ public final class Main extends PluginBase implements Listener {
                 }
                 case "reverse" -> reverse(sender, args[1]);
                 case "speed" -> speed(sender, args[1], args[2]);
-                case "delete" -> delete(sender, args.length > 1 ? args[1] : null);
+                case "delete", "remove" -> delete(sender, args.length > 1 ? args[1] : null);
                 case "list" -> list(sender);
                 case "reload" -> {
                     reloadConfig();

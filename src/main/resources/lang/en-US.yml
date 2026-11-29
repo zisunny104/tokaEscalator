@@ -4,7 +4,7 @@ help:
   - "§e/escalator cancel §7- §bstop creating"
   - "§e/escalator reverse <name> §7- §bswap direction"
   - "§e/escalator speed <name> <blocks per second|default> §7- §bset speed"
-  - "§e/escalator delete [name] §7- §bdelete; without a name, the one underfoot"
+  - "§e/escalator delete [name] §7- §bdelete; without a name, the one underfoot (or remove)"
   - "§e/escalator list|reload §7- §blist / reload"
 cmd:
   noPermission: "§cYou do not have permission."
