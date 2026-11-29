@@ -38,8 +38,8 @@ final class Carrier {
             int last = path.steps() - 1, side = path.width() - 1;
             int farX = path.blockX(last, side), farZ = path.blockZ(last, side);
             var box = new SimpleAxisAlignedBB(
-                    Math.min(path.x(), farX), Math.min(path.y(), path.stepY(last)), Math.min(path.z(), farZ),
-                    Math.max(path.x(), farX) + 1, Math.max(path.y(), path.stepY(last)) + 2, Math.max(path.z(), farZ) + 1);
+                    Math.min(path.x(), farX), path.y(), Math.min(path.z(), farZ),
+                    Math.max(path.x(), farX) + 1, path.columnY(last) + 2.5, Math.max(path.z(), farZ) + 1);
             for (Entity entity : level.getNearbyEntities(box)) {
                 if (!carries(entity)) continue;
                 double[] motion = path.motion(entity.x, entity.y, entity.z, speed);

@@ -1,6 +1,6 @@
 name: tokaEscalator
 main: dev.toka.escalator.Main
-version: "0.2.0"
+version: "0.3.0"
 api: ["1.0.4"]
 load: POSTWORLD
 commands:

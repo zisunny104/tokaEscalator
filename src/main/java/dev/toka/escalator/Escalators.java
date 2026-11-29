@@ -43,12 +43,29 @@ final class Escalators {
             ConfigSection one = config.getSection(name);
             List<Integer> a = one.getIntegerList("start"), b = one.getIntegerList("end");
             if (!validName(name) || a.size() != 3 || b.size() != 3) continue;
-            // Files from before wide escalators have no axis; their two ends differ along one horizontal axis only.
-            String axis = one.getString("axis", a.get(0).equals(b.get(0)) ? "z" : "x");
-            Path path = Path.between(a.get(0), a.get(1), a.get(2), b.get(0), b.get(1), b.get(2), axis.equals("x"));
+            Path path;
+            String shape = one.getString("shape", "");
+            if (shape.isEmpty()) {
+                // Files from before flat floor hold the two ends in the order of travel, with stairs all the way.
+                boolean down = b.get(1) < a.get(1);
+                List<Integer> low = down ? b : a, high = down ? a : b;
+                String axis = one.getString("axis", a.get(0).equals(b.get(0)) ? "z" : "x");
+                path = path(low, high, axis.equals("x"), Path.STAIR + "", down);
+            } else {
+                path = path(a, b, one.getString("axis").equals("x"), shape, one.getBoolean("down"));
+            }
             double speed = one.getDouble("speed", 0);
             if (path != null) all.put(name, new Escalator(one.getString("world"), path, speed <= 0 ? 0 : clampSpeed(speed)));
         }
+    }
+
+    /** From the corners at the lower and upper end. A one-letter shape is repeated for the whole length. */
+    private static Path path(List<Integer> low, List<Integer> high, boolean alongX, String shape, boolean down) {
+        int run = high.get(alongX ? 0 : 2) - low.get(alongX ? 0 : 2), across = high.get(alongX ? 2 : 0) - low.get(alongX ? 2 : 0);
+        int steps = Math.abs(run) + 1;
+        if (shape.length() == 1) shape = shape.repeat(steps);
+        if (steps < 2 || steps > Path.MAX_STEPS || shape.length() != steps || Math.abs(across) >= Path.MAX_WIDTH) return null;
+        return new Path(low.get(0), low.get(1), low.get(2), alongX ? Integer.signum(run) : 0, alongX ? 0 : Integer.signum(run), across, shape, down);
     }
 
     Map<String, Escalator> all() {
@@ -68,7 +85,7 @@ final class Escalators {
                 for (int w = 0; w < path.width(); w++)
                     for (int j = 0; j < other.steps(); j++)
                         for (int v = 0; v < other.width(); v++)
-                            if (path.blockX(i, w) == other.blockX(j, v) && path.stepY(i) == other.stepY(j) && path.blockZ(i, w) == other.blockZ(j, v))
+                            if (path.blockX(i, w) == other.blockX(j, v) && path.columnY(i) == other.columnY(j) && path.blockZ(i, w) == other.blockZ(j, v))
                                 return entry.getKey();
         }
         return null;
@@ -94,8 +111,10 @@ final class Escalators {
             var one = new LinkedHashMap<String, Object>();
             one.put("world", e.world());
             one.put("start", List.of(p.x(), p.y(), p.z()));
-            one.put("end", List.of(p.blockX(last, side), p.stepY(last), p.blockZ(last, side)));
+            one.put("end", List.of(p.blockX(last, side), p.columnY(last), p.blockZ(last, side)));
             one.put("axis", p.alongX() ? "x" : "z");
+            one.put("shape", p.shape());
+            one.put("down", p.down());
             one.put("speed", e.speed());
             data.put(name, one);
         });

@@ -28,7 +28,6 @@ public final class Main extends PluginBase implements Listener {
         final String name;
         String world;
         int[] start;
-        boolean alongX;
 
         Pick(String name) {
             this.name = name;
@@ -125,9 +124,13 @@ public final class Main extends PluginBase implements Listener {
             tell(sender, "notFound", name);
             return;
         }
-        // The steps stay where they are, so their facing is still uphill.
         escalators.put(name, new Escalators.Escalator(old.world(), old.path().reversed(), old.speed()));
-        tell(sender, old.path().rise() > 0 ? "reversed.down" : "reversed.up", name);
+        int rise = -old.path().rise();
+        tell(sender, "reversed." + way(rise), name);
+    }
+
+    private static String way(int rise) {
+        return rise > 0 ? "up" : rise < 0 ? "down" : "flat";
     }
 
     private void speed(CommandSender sender, String name, String value) {
@@ -154,7 +157,7 @@ public final class Main extends PluginBase implements Listener {
             var level = getServer().getLevelByName(e.world());
             Path p = e.path();
             String state = level == null || !Stairs.loaded(level, p) ? "unloaded" : Stairs.firstWrong(level, p) == null ? "ok" : "broken";
-            tell(sender, "list.line", name, e.world(), p.x(), p.y(), p.z(), messages.text(p.rise() > 0 ? "up" : "down"),
+            tell(sender, "list.line", name, e.world(), p.x(), p.y(), p.z(), messages.text(way(p.rise())),
                     p.steps(), p.width(), e.speed() > 0 ? e.speed() : defaultSpeed(), messages.text("state." + state));
         });
     }
@@ -167,28 +170,32 @@ public final class Main extends PluginBase implements Listener {
         if (pick == null) return;
         event.setCancelled(true);
         var block = event.getBlock();
-        if (!(block instanceof BlockStairs)) {
-            tell(player, "create.notStairs");
+        if (!(block instanceof BlockStairs) && !Stairs.isFloor(block)) {
+            tell(player, "create.notFloor");
             return;
         }
         int[] at = {block.getFloorX(), block.getFloorY(), block.getFloorZ()};
         String world = player.getLevel().getName();
         if (pick.start == null || !pick.world.equals(world)) {
             pick.start = at;
-            pick.alongX = Stairs.alongX(block);
             pick.world = world;
             tell(player, "create.end");
             return;
         }
         // The client may send the same click twice.
         if (Arrays.equals(pick.start, at)) return;
-        Path path = Path.between(pick.start[0], pick.start[1], pick.start[2], at[0], at[1], at[2], pick.alongX);
-        if (path == null) {
-            tell(player, "create.notStraight", Path.MAX_STEPS, Path.MAX_WIDTH);
+        Path.Result result = Path.trace(Stairs.cells(player.getLevel()), pick.start, at);
+        if (result == null) {
+            tell(player, "create.badSize", Path.MAX_STEPS, Path.MAX_WIDTH);
             return;
         }
-        int[] wrong = Stairs.firstWrong(player.getLevel(), path);
-        if (wrong != null) {
+        if (result.ambiguous()) {
+            tell(player, "create.ambiguous");
+            return;
+        }
+        Path path = result.path();
+        if (path == null) {
+            int[] wrong = result.wrong();
             tell(player, "create.wrongStep", wrong[0], wrong[1], wrong[2]);
             return;
         }
@@ -203,7 +210,7 @@ public final class Main extends PluginBase implements Listener {
             return;
         }
         escalators.put(pick.name, new Escalators.Escalator(world, path, 0));
-        tell(player, path.rise() > 0 ? "create.doneUp" : "create.doneDown", pick.name, path.steps(), path.width());
+        tell(player, "create.done." + way(path.rise()), pick.name, path.steps(), path.width());
     }
 
     @EventHandler
