@@ -1,0 +1,42 @@
+help:
+  - "§e=== 手扶梯 ==="
+  - "§e/escalator create <名稱> §7- §b依序右鍵起點與終點的樓梯，往終點方向運送"
+  - "§e/escalator cancel §7- §b放棄建立"
+  - "§e/escalator reverse <名稱> §7- §b反向"
+  - "§e/escalator speed <名稱> <每秒格數|default> §7- §b調整速度"
+  - "§e/escalator delete <名稱> §7- §b刪除"
+  - "§e/escalator list|reload §7- §b列出／重新讀取"
+cmd:
+  noPermission: "§c您沒有權限。"
+  playerOnly: "§c這個指令要在遊戲內使用。"
+  usage: "§c用法不正確，輸入 /escalator help 查看。"
+create:
+  start: "§e請右鍵起點的第一階樓梯。"
+  end: "§e請右鍵終點的最後一階樓梯。"
+  cancelled: "§7已放棄建立。"
+  badName: "§c名稱限 24 字以內的文字、數字、底線或連字號。"
+  exists: "§c已經有手扶梯 ${0}。"
+  notStairs: "§c請右鍵樓梯方塊。"
+  notStraight: "§c兩端要在同一直線、每格升降一階，最多 ${0} 階。請重新右鍵終點。"
+  wrongStep: "§c${0} ${1} ${2} 不是朝上坡方向的正放樓梯。修好後再右鍵終點。"
+  overlap: "§c和手扶梯 ${0} 重疊。"
+  doneUp: "§a已建立上行手扶梯 ${0}，共 ${1} 階。"
+  doneDown: "§a已建立下行手扶梯 ${0}，共 ${1} 階。"
+reversed:
+  up: "§a${0} 改為上行。"
+  down: "§a${0} 改為下行。"
+speed:
+  set: "§a${0} 的速度：每秒 ${1} 格。"
+  range: "§c速度要在 ${0} 到 ${1} 之間。"
+list:
+  none: "§7還沒有手扶梯。"
+  line: "§f${0} §7${1} ${2} ${3} ${4}｜${5}｜${6} 階｜每秒 ${7} 格｜${8}"
+up: "上行"
+down: "下行"
+state:
+  ok: "§a運作中"
+  broken: "§c樓梯不完整"
+  unloaded: "§8未載入"
+notFound: "§c找不到手扶梯 ${0}。"
+deleted: "§a已刪除 ${0}。"
+reloaded: "§a已重新讀取。"

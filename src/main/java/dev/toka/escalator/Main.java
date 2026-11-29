@@ -1,0 +1,201 @@
+package dev.toka.escalator;
+
+import cn.nukkit.Player;
+import cn.nukkit.block.BlockStairs;
+import cn.nukkit.command.Command;
+import cn.nukkit.command.CommandSender;
+import cn.nukkit.event.EventHandler;
+import cn.nukkit.event.EventPriority;
+import cn.nukkit.event.Listener;
+import cn.nukkit.event.player.PlayerInteractEvent;
+import cn.nukkit.event.player.PlayerQuitEvent;
+import cn.nukkit.plugin.PluginBase;
+import dev.toka.i18n.Messages;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+public final class Main extends PluginBase implements Listener {
+    private static final String ADMIN = "tokaescalator.admin";
+
+    /** A player who is clicking the two ends. */
+    private static final class Pick {
+        final String name;
+        String world;
+        int[] start;
+
+        Pick(String name) {
+            this.name = name;
+        }
+    }
+
+    private final Map<UUID, Pick> picks = new HashMap<>();
+    private Messages messages;
+    private Escalators escalators;
+    private Carrier carrier;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        messages = new Messages(getClass().getClassLoader(), getDataFolder().toPath(), getConfig().getString("language", "zh-TW"), getLogger()::warning);
+        escalators = new Escalators(new File(getDataFolder(), "escalators.yml"));
+        carrier = new Carrier(this);
+        getServer().getPluginManager().registerEvents(this, this);
+        getServer().getScheduler().scheduleRepeatingTask(this, carrier::tick, 1);
+    }
+
+    Escalators escalators() {
+        return escalators;
+    }
+
+    double defaultSpeed() {
+        return Escalators.clampSpeed(getConfig().getDouble("speed", 2));
+    }
+
+    private void tell(CommandSender sender, String key, Object... args) {
+        sender.sendMessage(messages.text(key, args));
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission(ADMIN)) {
+            tell(sender, "cmd.noPermission");
+            return true;
+        }
+        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        try {
+            switch (action) {
+                case "help" -> messages.lines("help").forEach(sender::sendMessage);
+                case "create" -> create(sender, args[1]);
+                case "cancel" -> {
+                    if (sender instanceof Player player) picks.remove(player.getUniqueId());
+                    tell(sender, "create.cancelled");
+                }
+                case "reverse" -> reverse(sender, args[1]);
+                case "speed" -> speed(sender, args[1], args[2]);
+                case "delete" -> tell(sender, escalators.remove(args[1]) ? "deleted" : "notFound", args[1]);
+                case "list" -> list(sender);
+                case "reload" -> {
+                    reloadConfig();
+                    messages.language(getConfig().getString("language", "zh-TW"));
+                    messages.reload();
+                    escalators.load();
+                    carrier.forget();
+                    tell(sender, "reloaded");
+                }
+                default -> tell(sender, "cmd.usage");
+            }
+        } catch (ArrayIndexOutOfBoundsException | NumberFormatException wrong) {
+            tell(sender, "cmd.usage");
+        }
+        return true;
+    }
+
+    private void create(CommandSender sender, String name) {
+        if (!(sender instanceof Player player)) {
+            tell(sender, "cmd.playerOnly");
+        } else if (!Escalators.validName(name)) {
+            tell(sender, "create.badName");
+        } else if (escalators.get(name) != null) {
+            tell(sender, "create.exists", name);
+        } else {
+            picks.put(player.getUniqueId(), new Pick(name));
+            tell(sender, "create.start");
+        }
+    }
+
+    private void reverse(CommandSender sender, String name) {
+        var old = escalators.get(name);
+        if (old == null) {
+            tell(sender, "notFound", name);
+            return;
+        }
+        // The steps stay where they are, so their facing is still uphill.
+        escalators.put(name, new Escalators.Escalator(old.world(), old.path().reversed(), old.speed()));
+        tell(sender, old.path().rise() > 0 ? "reversed.down" : "reversed.up", name);
+    }
+
+    private void speed(CommandSender sender, String name, String value) {
+        var old = escalators.get(name);
+        if (old == null) {
+            tell(sender, "notFound", name);
+            return;
+        }
+        double speed = 0;
+        if (!value.equalsIgnoreCase("default")) {
+            speed = Double.parseDouble(value);
+            if (!(speed >= Escalators.MIN_SPEED && speed <= Escalators.MAX_SPEED)) {
+                tell(sender, "speed.range", Escalators.MIN_SPEED, Escalators.MAX_SPEED);
+                return;
+            }
+        }
+        escalators.put(name, new Escalators.Escalator(old.world(), old.path(), speed));
+        tell(sender, "speed.set", name, speed > 0 ? speed : defaultSpeed());
+    }
+
+    private void list(CommandSender sender) {
+        if (escalators.all().isEmpty()) tell(sender, "list.none");
+        escalators.all().forEach((name, e) -> {
+            var level = getServer().getLevelByName(e.world());
+            Path p = e.path();
+            String state = level == null || !Stairs.loaded(level, p) ? "unloaded" : Stairs.firstWrong(level, p) < 0 ? "ok" : "broken";
+            tell(sender, "list.line", name, e.world(), p.x(), p.y(), p.z(), messages.text(p.rise() > 0 ? "up" : "down"),
+                    p.steps(), e.speed() > 0 ? e.speed() : defaultSpeed(), messages.text("state." + state));
+        });
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onClick(PlayerInteractEvent event) {
+        if (event.getAction() != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
+        Player player = event.getPlayer();
+        Pick pick = picks.get(player.getUniqueId());
+        if (pick == null) return;
+        event.setCancelled(true);
+        var block = event.getBlock();
+        if (!(block instanceof BlockStairs)) {
+            tell(player, "create.notStairs");
+            return;
+        }
+        int[] at = {block.getFloorX(), block.getFloorY(), block.getFloorZ()};
+        String world = player.getLevel().getName();
+        if (pick.start == null || !pick.world.equals(world)) {
+            pick.start = at;
+            pick.world = world;
+            tell(player, "create.end");
+            return;
+        }
+        // The client may send the same click twice.
+        if (Arrays.equals(pick.start, at)) return;
+        Path path = Path.between(pick.start[0], pick.start[1], pick.start[2], at[0], at[1], at[2]);
+        if (path == null) {
+            tell(player, "create.notStraight", Path.MAX_STEPS);
+            return;
+        }
+        int wrong = Stairs.firstWrong(player.getLevel(), path);
+        if (wrong >= 0) {
+            tell(player, "create.wrongStep", path.stepX(wrong), path.stepY(wrong), path.stepZ(wrong));
+            return;
+        }
+        String other = escalators.overlapping(world, path);
+        if (other != null) {
+            tell(player, "create.overlap", other);
+            return;
+        }
+        picks.remove(player.getUniqueId());
+        if (escalators.get(pick.name) != null) {
+            tell(player, "create.exists", pick.name);
+            return;
+        }
+        escalators.put(pick.name, new Escalators.Escalator(world, path, 0));
+        tell(player, path.rise() > 0 ? "create.doneUp" : "create.doneDown", pick.name, path.steps());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        picks.remove(event.getPlayer().getUniqueId());
+    }
+}

@@ -1,0 +1,14 @@
+name: tokaEscalator
+main: dev.toka.escalator.Main
+version: "0.1.0"
+api: ["1.0.4"]
+load: POSTWORLD
+commands:
+  escalator:
+    description: 手扶梯
+    usage: /escalator help
+    aliases: [esc]
+permissions:
+  tokaescalator.admin:
+    description: 建立與管理手扶梯
+    default: op

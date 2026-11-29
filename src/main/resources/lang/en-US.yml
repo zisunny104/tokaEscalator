@@ -1,0 +1,42 @@
+help:
+  - "§e=== Escalators ==="
+  - "§e/escalator create <name> §7- §bright-click the start stair, then the end stair"
+  - "§e/escalator cancel §7- §bstop creating"
+  - "§e/escalator reverse <name> §7- §bswap direction"
+  - "§e/escalator speed <name> <blocks per second|default> §7- §bset speed"
+  - "§e/escalator delete <name> §7- §bdelete"
+  - "§e/escalator list|reload §7- §blist / reload"
+cmd:
+  noPermission: "§cYou do not have permission."
+  playerOnly: "§cUse this command in game."
+  usage: "§cWrong usage, see /escalator help."
+create:
+  start: "§eRight-click the first stair at the start."
+  end: "§eRight-click the last stair at the end."
+  cancelled: "§7Creation cancelled."
+  badName: "§cUse up to 24 letters, digits, underscores or hyphens."
+  exists: "§cEscalator ${0} already exists."
+  notStairs: "§cRight-click a stair block."
+  notStraight: "§cThe ends must be in a straight line, one step up or down per block, at most ${0} steps. Right-click the end again."
+  wrongStep: "§c${0} ${1} ${2} is not an upright stair facing uphill. Fix it, then right-click the end again."
+  overlap: "§cOverlaps escalator ${0}."
+  doneUp: "§aCreated upward escalator ${0} with ${1} steps."
+  doneDown: "§aCreated downward escalator ${0} with ${1} steps."
+reversed:
+  up: "§a${0} now goes up."
+  down: "§a${0} now goes down."
+speed:
+  set: "§a${0}: ${1} blocks per second."
+  range: "§cSpeed must be between ${0} and ${1}."
+list:
+  none: "§7No escalators yet."
+  line: "§f${0} §7${1} ${2} ${3} ${4} | ${5} | ${6} steps | ${7} blocks/s | ${8}"
+up: "up"
+down: "down"
+state:
+  ok: "§arunning"
+  broken: "§cstairs incomplete"
+  unloaded: "§8not loaded"
+notFound: "§cNo escalator named ${0}."
+deleted: "§aDeleted ${0}."
+reloaded: "§aReloaded."
