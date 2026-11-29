@@ -12,6 +12,8 @@ package dev.toka.escalator;
  */
 record Path(int x, int y, int z, int dx, int dz, int across, String shape, boolean down) {
     static final int MAX_STEPS = 128, MAX_WIDTH = 5;
+    /** How far above the corners of the stairs feet are held on the way up, and how fast they are drawn there. */
+    private static final double LIFT = 0.25, PULL = 0.4;
     static final char STAIR = 'S', FLAT = 'F', SLAB = 'L', SLAB_UP = 'U', NONE = 0;
 
     /** What the world has at a block. */
@@ -142,7 +144,19 @@ record Path(int x, int y, int z, int dx, int dz, int across, String shape, boole
         double line = line(along);
         if (py < line - 1.1 || py > line + 0.6) return null;
         int way = down ? -1 : 1;
-        double climb = Math.max(-1.5 * speed, Math.min(1.5 * speed, line(along + way * speed) - py));
+        double climb;
+        if (!down) {
+            // Going up, feet that only touch the corners catch on the next stair whenever they lag: keep a steady climb
+            // and hold them a little above, but never past the floor at the top.
+            int last = steps() - 1;
+            char end = shape.charAt(last);
+            double top = columnY(last) + (end == SLAB ? 0.5 : end == SLAB_UP ? 1.5 : 1);
+            double now = Math.min(top, line(along)), rising = Math.min(top, line(along + speed)) - now;
+            double target = rising > 0 ? Math.min(top + 0.05, now + LIFT) : now;
+            climb = Math.max(-1.5 * speed, Math.min(2.5 * speed, rising + PULL * (target - py)));
+        } else {
+            climb = Math.max(-1.5 * speed, Math.min(1.5 * speed, line(along + way * speed) - py));
+        }
         return new double[]{way * dx * speed, climb, way * dz * speed};
     }
 
