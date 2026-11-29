@@ -8,18 +8,18 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class PathTest {
-    private final Path up = Path.between(0, 64, 0, 4, 68, 0);
+    private final Path up = Path.between(0, 64, 0, 4, 68, 0, true);
 
     @Test public void onlyStraightDiagonalsAreAccepted() {
         assertNotNull(up);
         assertEquals(5, up.steps());
-        assertNull(Path.between(0, 64, 0, 4, 68, 1));
-        assertNull(Path.between(0, 64, 0, 4, 66, 0));
-        assertNull(Path.between(0, 64, 0, 0, 64, 0));
+        assertNull(Path.between(0, 64, 0, 4, 68, 5, true));
+        assertNull(Path.between(0, 64, 0, 4, 66, 0, true));
+        assertNull(Path.between(0, 64, 0, 0, 64, 0, true));
     }
 
     @Test public void reversingSwapsTheEnds() {
-        assertEquals(Path.between(4, 68, 0, 0, 64, 0), up.reversed());
+        assertEquals(Path.between(4, 68, 0, 0, 64, 0, true), up.reversed());
         assertEquals(up, up.reversed().reversed());
     }
 
@@ -30,10 +30,20 @@ public class PathTest {
         assertNull(up.motion(2.5, 70, 0.5, 0.1));
     }
 
+    @Test public void diagonalCornersMakeAWideOne() {
+        Path wide = Path.between(0, 64, 0, 4, 68, -1, true);
+        assertEquals(2, wide.width());
+        assertNotNull(wide.motion(2.5, 67, 0.5, 0.1));
+        assertNotNull(wide.motion(2.5, 67, -0.5, 0.1));
+        assertNull(wide.motion(2.5, 67, 1.5, 0.1));
+        assertNull(wide.motion(2.5, 67, -1.5, 0.1));
+        assertEquals(Path.between(4, 68, -1, 0, 64, 0, true), wide.reversed());
+    }
+
     @Test public void ridesFromEndToEnd() {
         ride(up, 64.5);
         ride(up.reversed(), 69);
-        ride(Path.between(0, 64, 0, 0, 68, -4), 64.5);
+        ride(Path.between(0, 64, 0, 0, 68, -4, false), 64.5);
     }
 
     /** Applies the motion from the entry edge until it stops, which must be at the far edge. */

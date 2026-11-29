@@ -28,6 +28,7 @@ public final class Main extends PluginBase implements Listener {
         final String name;
         String world;
         int[] start;
+        boolean alongX;
 
         Pick(String name) {
             this.name = name;
@@ -152,9 +153,9 @@ public final class Main extends PluginBase implements Listener {
         escalators.all().forEach((name, e) -> {
             var level = getServer().getLevelByName(e.world());
             Path p = e.path();
-            String state = level == null || !Stairs.loaded(level, p) ? "unloaded" : Stairs.firstWrong(level, p) < 0 ? "ok" : "broken";
+            String state = level == null || !Stairs.loaded(level, p) ? "unloaded" : Stairs.firstWrong(level, p) == null ? "ok" : "broken";
             tell(sender, "list.line", name, e.world(), p.x(), p.y(), p.z(), messages.text(p.rise() > 0 ? "up" : "down"),
-                    p.steps(), e.speed() > 0 ? e.speed() : defaultSpeed(), messages.text("state." + state));
+                    p.steps(), p.width(), e.speed() > 0 ? e.speed() : defaultSpeed(), messages.text("state." + state));
         });
     }
 
@@ -174,20 +175,21 @@ public final class Main extends PluginBase implements Listener {
         String world = player.getLevel().getName();
         if (pick.start == null || !pick.world.equals(world)) {
             pick.start = at;
+            pick.alongX = Stairs.alongX(block);
             pick.world = world;
             tell(player, "create.end");
             return;
         }
         // The client may send the same click twice.
         if (Arrays.equals(pick.start, at)) return;
-        Path path = Path.between(pick.start[0], pick.start[1], pick.start[2], at[0], at[1], at[2]);
+        Path path = Path.between(pick.start[0], pick.start[1], pick.start[2], at[0], at[1], at[2], pick.alongX);
         if (path == null) {
-            tell(player, "create.notStraight", Path.MAX_STEPS);
+            tell(player, "create.notStraight", Path.MAX_STEPS, Path.MAX_WIDTH);
             return;
         }
-        int wrong = Stairs.firstWrong(player.getLevel(), path);
-        if (wrong >= 0) {
-            tell(player, "create.wrongStep", path.stepX(wrong), path.stepY(wrong), path.stepZ(wrong));
+        int[] wrong = Stairs.firstWrong(player.getLevel(), path);
+        if (wrong != null) {
+            tell(player, "create.wrongStep", wrong[0], wrong[1], wrong[2]);
             return;
         }
         String other = escalators.overlapping(world, path);
@@ -201,7 +203,7 @@ public final class Main extends PluginBase implements Listener {
             return;
         }
         escalators.put(pick.name, new Escalators.Escalator(world, path, 0));
-        tell(player, path.rise() > 0 ? "create.doneUp" : "create.doneDown", pick.name, path.steps());
+        tell(player, path.rise() > 0 ? "create.doneUp" : "create.doneDown", pick.name, path.steps(), path.width());
     }
 
     @EventHandler

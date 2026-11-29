@@ -13,14 +13,23 @@ final class Stairs {
     private Stairs() {
     }
 
-    /** The first step that is not an upright stair block facing uphill, or -1 when all are fine. */
-    static int firstWrong(Level level, Path path) {
+    /** Whether this stair climbs along the x axis. */
+    static boolean alongX(Block stairs) {
+        return (stairs.getDamage() & 0x02) == 0;
+    }
+
+    /** x, y, z of the first block that is not an upright stair facing uphill, or null when all are fine. */
+    static int[] firstWrong(Level level, Path path) {
         BlockFace uphill = uphill(path);
         for (int i = 0; i < path.steps(); i++) {
-            Block block = level.getBlock(path.stepX(i), path.stepY(i), path.stepZ(i));
-            if (!(block instanceof BlockStairs stairs) || (stairs.getDamage() & 0x04) != 0 || DIRECTIONS[stairs.getDamage() & 0x03] != uphill) return i;
+            for (int w = 0; w < path.width(); w++) {
+                int x = path.blockX(i, w), y = path.stepY(i), z = path.blockZ(i, w);
+                Block block = level.getBlock(x, y, z);
+                if (!(block instanceof BlockStairs stairs) || (stairs.getDamage() & 0x04) != 0 || DIRECTIONS[stairs.getDamage() & 0x03] != uphill)
+                    return new int[]{x, y, z};
+            }
         }
-        return -1;
+        return null;
     }
 
     static BlockFace uphill(Path path) {
@@ -30,7 +39,8 @@ final class Stairs {
 
     static boolean loaded(Level level, Path path) {
         for (int i = 0; i < path.steps(); i++)
-            if (!level.isChunkLoaded(path.stepX(i) >> 4, path.stepZ(i) >> 4)) return false;
+            for (int w = 0; w < path.width(); w++)
+                if (!level.isChunkLoaded(path.blockX(i, w) >> 4, path.blockZ(i, w) >> 4)) return false;
         return true;
     }
 }

@@ -33,12 +33,13 @@ final class Carrier {
             Level level = plugin.getServer().getLevelByName(escalator.world());
             Path path = escalator.path();
             if (level == null || level.getPlayers().isEmpty() || !Stairs.loaded(level, path)) continue;
-            if (!intact.computeIfAbsent(escalator, e -> Stairs.firstWrong(level, path) < 0)) continue;
+            if (!intact.computeIfAbsent(escalator, e -> Stairs.firstWrong(level, path) == null)) continue;
             double speed = (escalator.speed() > 0 ? escalator.speed() : plugin.defaultSpeed()) / 20;
-            int last = path.steps() - 1;
+            int last = path.steps() - 1, side = path.width() - 1;
+            int farX = path.blockX(last, side), farZ = path.blockZ(last, side);
             var box = new SimpleAxisAlignedBB(
-                    Math.min(path.x(), path.stepX(last)), Math.min(path.y(), path.stepY(last)), Math.min(path.z(), path.stepZ(last)),
-                    Math.max(path.x(), path.stepX(last)) + 1, Math.max(path.y(), path.stepY(last)) + 2, Math.max(path.z(), path.stepZ(last)) + 1);
+                    Math.min(path.x(), farX), Math.min(path.y(), path.stepY(last)), Math.min(path.z(), farZ),
+                    Math.max(path.x(), farX) + 1, Math.max(path.y(), path.stepY(last)) + 2, Math.max(path.z(), farZ) + 1);
             for (Entity entity : level.getNearbyEntities(box)) {
                 if (!carries(entity)) continue;
                 double[] motion = path.motion(entity.x, entity.y, entity.z, speed);

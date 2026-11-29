@@ -43,7 +43,9 @@ final class Escalators {
             ConfigSection one = config.getSection(name);
             List<Integer> a = one.getIntegerList("start"), b = one.getIntegerList("end");
             if (!validName(name) || a.size() != 3 || b.size() != 3) continue;
-            Path path = Path.between(a.get(0), a.get(1), a.get(2), b.get(0), b.get(1), b.get(2));
+            // Files from before wide escalators have no axis; their two ends differ along one horizontal axis only.
+            String axis = one.getString("axis", a.get(0).equals(b.get(0)) ? "z" : "x");
+            Path path = Path.between(a.get(0), a.get(1), a.get(2), b.get(0), b.get(1), b.get(2), axis.equals("x"));
             double speed = one.getDouble("speed", 0);
             if (path != null) all.put(name, new Escalator(one.getString("world"), path, speed <= 0 ? 0 : clampSpeed(speed)));
         }
@@ -63,9 +65,11 @@ final class Escalators {
             if (!entry.getValue().world().equals(world)) continue;
             Path other = entry.getValue().path();
             for (int i = 0; i < path.steps(); i++)
-                for (int j = 0; j < other.steps(); j++)
-                    if (path.stepX(i) == other.stepX(j) && path.stepY(i) == other.stepY(j) && path.stepZ(i) == other.stepZ(j))
-                        return entry.getKey();
+                for (int w = 0; w < path.width(); w++)
+                    for (int j = 0; j < other.steps(); j++)
+                        for (int v = 0; v < other.width(); v++)
+                            if (path.blockX(i, w) == other.blockX(j, v) && path.stepY(i) == other.stepY(j) && path.blockZ(i, w) == other.blockZ(j, v))
+                                return entry.getKey();
         }
         return null;
     }
@@ -86,11 +90,12 @@ final class Escalators {
         var data = new LinkedHashMap<String, Object>();
         all.forEach((name, e) -> {
             Path p = e.path();
-            int last = p.steps() - 1;
+            int last = p.steps() - 1, side = p.width() - 1;
             var one = new LinkedHashMap<String, Object>();
             one.put("world", e.world());
             one.put("start", List.of(p.x(), p.y(), p.z()));
-            one.put("end", List.of(p.stepX(last), p.stepY(last), p.stepZ(last)));
+            one.put("end", List.of(p.blockX(last, side), p.stepY(last), p.blockZ(last, side)));
+            one.put("axis", p.alongX() ? "x" : "z");
             one.put("speed", e.speed());
             data.put(name, one);
         });
