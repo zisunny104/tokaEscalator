@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.List;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -35,6 +36,10 @@ public class EscalatorsTest {
         assertEquals(11, wide.x());
         assertEquals(68, wide.columnY(4));
         assertEquals(10, wide.blockX(0, 1));
+
+        assertEquals(List.of("old"), loaded.at("w", 2.5, 67, 0.5));
+        assertEquals(List.of(), loaded.at("w", 2.5, 67, 3.5));
+        assertEquals(List.of(), loaded.at("other", 2.5, 67, 0.5));
 
         loaded.put("old", loaded.get("old"));
         Escalators again = new Escalators(file);

@@ -34,7 +34,7 @@
 | `/escalator create [名稱]`、`cancel` | 建立、放棄 |
 | `/escalator reverse <名稱>` | 反向 |
 | `/escalator speed <名稱> <0.5–6\|default>` | 每秒格數 |
-| `/escalator delete <名稱>` | 刪除，不動方塊 |
+| `/escalator delete [名稱]` | 刪除，不動方塊；不給名稱時刪腳下那條 |
 | `/escalator list` | 列出與狀態 |
 | `/escalator reload` | 重新讀取 |
 

@@ -4,7 +4,7 @@ help:
   - "§e/escalator cancel §7- §bstop creating"
   - "§e/escalator reverse <name> §7- §bswap direction"
   - "§e/escalator speed <name> <blocks per second|default> §7- §bset speed"
-  - "§e/escalator delete <name> §7- §bdelete"
+  - "§e/escalator delete [name] §7- §bdelete; without a name, the one underfoot"
   - "§e/escalator list|reload §7- §blist / reload"
 cmd:
   noPermission: "§cYou do not have permission."
@@ -44,4 +44,7 @@ state:
   unloaded: "§8not loaded"
 notFound: "§cNo escalator named ${0}."
 deleted: "§aDeleted ${0}."
+delete:
+  none: "§cNo escalator underfoot. Stand on it, or use /escalator delete <name>."
+  many: "§cSeveral escalators here: ${0}. Give a name."
 reloaded: "§aReloaded."

@@ -77,7 +77,7 @@ public final class Main extends PluginBase implements Listener {
                 }
                 case "reverse" -> reverse(sender, args[1]);
                 case "speed" -> speed(sender, args[1], args[2]);
-                case "delete" -> tell(sender, escalators.remove(args[1]) ? "deleted" : "notFound", args[1]);
+                case "delete" -> delete(sender, args.length > 1 ? args[1] : null);
                 case "list" -> list(sender);
                 case "reload" -> {
                     reloadConfig();
@@ -126,6 +126,23 @@ public final class Main extends PluginBase implements Listener {
         escalators.put(name, new Escalators.Escalator(old.world(), old.path().reversed(), old.speed()));
         int rise = -old.path().rise();
         tell(sender, "reversed." + way(rise), name);
+    }
+
+    /** Without a name, deletes the escalator the player is standing on. */
+    private void delete(CommandSender sender, String name) {
+        if (name == null) {
+            if (!(sender instanceof Player player)) {
+                tell(sender, "cmd.usage");
+                return;
+            }
+            var here = escalators.at(player.getLevel().getName(), player.x, player.y, player.z);
+            if (here.size() != 1) {
+                tell(sender, here.isEmpty() ? "delete.none" : "delete.many", String.join(", ", here));
+                return;
+            }
+            name = here.get(0);
+        }
+        tell(sender, escalators.remove(name) ? "deleted" : "notFound", name);
     }
 
     private static String way(int rise) {

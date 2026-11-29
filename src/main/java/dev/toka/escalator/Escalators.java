@@ -91,6 +91,13 @@ final class Escalators {
         return null;
     }
 
+    /** The names of the escalators someone with feet here is standing on. */
+    List<String> at(String world, double x, double y, double z) {
+        return all.entrySet().stream()
+                .filter(e -> e.getValue().world().equals(world) && e.getValue().path().motion(x, y, z, 0.1) != null)
+                .map(Map.Entry::getKey).toList();
+    }
+
     void put(String name, Escalator escalator) {
         all.put(name, escalator);
         save();
