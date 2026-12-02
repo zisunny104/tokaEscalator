@@ -55,6 +55,16 @@ public final class Main extends PluginBase implements Listener {
         var completion = new Completion(this);
         completion.refresh();
         getServer().getScheduler().scheduleRepeatingTask(this, completion::refresh, 100);
+        // A hand edit of escalators.yml is picked up without /escalator reload.
+        getServer().getScheduler().scheduleRepeatingTask(this, () -> {
+            if (escalators.changedOnDisk()) {
+                escalators.load();
+                carrier.forget();
+                lights();
+                writeStatus();
+                getLogger().info("§bescalators.yml §a已重新讀取，共 §a" + escalators.all().size() + " §b座");
+            }
+        }, 100);
     }
 
     Escalators escalators() {
@@ -84,6 +94,21 @@ public final class Main extends PluginBase implements Listener {
 
     double defaultSpeed() {
         return Escalators.clampSpeed(getConfig().getDouble("speed", 3));
+    }
+
+    /** Read-only state for the administrator: plugins/tokaEscalator/status.json. */
+    void writeStatus() {
+        var json = new java.util.LinkedHashMap<String, Object>();
+        json.put("version", getDescription().getVersion());
+        json.put("time", java.time.Instant.now().toString());
+        json.put("escalators", escalators.all().size());
+        json.put("names", new java.util.ArrayList<>(escalators.all().keySet()));
+        try {
+            java.nio.file.Files.writeString(new File(getDataFolder(), "status.json").toPath(),
+                    new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException | RuntimeException failed) {
+            getLogger().warning("status.json: " + failed.getMessage());
+        }
     }
 
     private void tell(CommandSender sender, String key, Object... args) {
@@ -121,6 +146,7 @@ public final class Main extends PluginBase implements Listener {
                     escalators.load();
                     carrier.forget();
                     lights();
+                    writeStatus();
                     tell(sender, "reloaded");
                 }
                 default -> tell(sender, "cmd.usage");
@@ -217,6 +243,7 @@ public final class Main extends PluginBase implements Listener {
     }
 
     private void status(CommandSender sender) {
+        writeStatus();
         int ok = 0, broken = 0, unloaded = 0, lights = 0;
         var problems = new java.util.ArrayList<String>();
         for (var entry : escalators.all().entrySet()) {

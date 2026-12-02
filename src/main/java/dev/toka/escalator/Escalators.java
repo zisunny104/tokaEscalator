@@ -53,6 +53,17 @@ final class Escalators {
     }
 
     private final File file;
+
+    /** The file's modification time as this object last read or wrote it; a hand edit makes it differ. */
+    private long stamp;
+
+    boolean changedOnDisk() {
+        return file.exists() && file.lastModified() != stamp;
+    }
+
+    private void touched() {
+        stamp = file.exists() ? file.lastModified() : 0;
+    }
     private final Map<String, Escalator> all = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     Escalators(File file) {
@@ -70,6 +81,7 @@ final class Escalators {
 
     void load() {
         all.clear();
+        touched();
         if (!file.exists()) return;
         Config config = new Config(file, Config.YAML);
         for (String name : config.getKeys(false)) {
@@ -162,5 +174,6 @@ final class Escalators {
         });
         config.setAll(data);
         config.save();
+        touched();
     }
 }
