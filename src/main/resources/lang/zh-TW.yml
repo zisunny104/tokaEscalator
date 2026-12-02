@@ -5,6 +5,8 @@ help:
   - "§e/escalator reverse <名稱> §7- §b反向"
   - "§e/escalator speed <名稱> <每秒格數|default> §7- §b調整速度"
   - "§e/escalator delete [名稱] §7- §b刪除；不給名稱時刪腳下那條（remove 亦可）"
+  - "§e/escalator light <名稱> add <bottom|top> §7- §b再右鍵一個方塊當方向燈（入口亮綠、出口亮紅）"
+  - "§e/escalator light <名稱> remove|clear §7- §b右鍵移除一個／全部移除"
   - "§e/escalator list|reload §7- §b列出／重新讀取"
 cmd:
   noPermission: "§c您沒有權限。"
@@ -47,4 +49,21 @@ deleted: "§a已刪除 ${0}。"
 delete:
   none: "§c腳下沒有手扶梯。站上去，或用 /escalator delete <名稱>。"
   many: "§c這裡有多條手扶梯：${0}。請指定名稱。"
+end:
+  bottom: "下端"
+  top: "上端"
+status:
+  line: "§f手扶梯 ${0} 條｜§a運作中 ${1}§f｜§c地板不完整 ${2}§f｜§8未載入 ${3}§f｜方向燈 ${4} 個｜預設每秒 ${5} 格"
+  problem: "§c${0}：${1} ${2} ${3} 的方塊不符。"
+light:
+  pickAdd: "§e請右鍵一個方塊當 ${0} ${1}的方向燈（會換成指示色方塊）。/escalator cancel 放棄。"
+  pickRemove: "§e請右鍵 ${0} 要移除的方向燈。/escalator cancel 放棄。"
+  added: "§a已加入 ${0} ${1}的方向燈，共 ${2} 個。"
+  removed: "§a已移除 ${0} 的方向燈，方塊保留。"
+  notLight: "§c這不是 ${0} 的方向燈。"
+  cleared: "§a已清除 ${0} 全部方向燈，方塊保留。"
+  exists: "§c這個方塊已經是方向燈。"
+  onStep: "§c不能用手扶梯本身的踏階。"
+  otherWorld: "§c請在 ${0} 世界點選。"
+  full: "§c方向燈最多 ${0} 個。"
 reloaded: "§a已重新讀取。"

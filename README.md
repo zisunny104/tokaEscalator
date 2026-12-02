@@ -25,6 +25,18 @@
 - 玩家、生物與掉落物都會運送；飛行中與旁觀者除外。
 - 方塊有缺就暫停，補好後自動恢復。
 
+## 提示文字
+
+踏上手扶梯時，對該玩家顯示一次廣播提示（「請緊握扶手，站穩踏階」）。離開所有手扶梯超過 1 秒再踏上才算新的一次，同一人另有間隔（預設 30 秒）。上行、下行、平面的文字、顯示位置（提示、浮動提示、副標題、聊天）、間隔與開關都在 `config.yml` 的 `announce`。
+
+## 方向燈
+
+在入口端與出口端各放指示方塊，反向時自動對調：入口顯示綠色羊毛、出口顯示紅色羊毛（`config.yml` 的 `light` 可換方塊）。
+
+1. `/escalator light <名稱> add <bottom|top>`：`bottom` 是下端、`top` 是上端。
+2. 右鍵要當方向燈的方塊（不可是手扶梯的踏階），它立刻換成指示色。一次一個，每條最多 8 個。
+3. `/escalator light <名稱> remove` 後右鍵該方塊移除；`clear` 全部移除。方塊本身保留。
+
 ## 指令
 
 權限 `tokaescalator.admin`（預設 op），別名 `/esc`。搭乘不需權限。
@@ -35,16 +47,18 @@
 | `/escalator reverse <名稱>` | 反向 |
 | `/escalator speed <名稱> <0.5–6\|default>` | 每秒格數 |
 | `/escalator delete [名稱]` | 刪除，不動方塊；不給名稱時刪腳下那條；`remove` 亦可 |
+| `/escalator light <名稱> add <bottom\|top>`、`remove`、`clear` | 方向燈 |
 | `/escalator list` | 列出與狀態 |
+| `/escalator status` | 手扶梯數、各狀態數、方向燈數與不符的方塊座標 |
 | `/escalator reload` | 重新讀取 |
 
 ## 設定
 
-`config.yml`：語言與預設速度（每秒 3 格）。手扶梯存在 `escalators.yml`。
+`config.yml`：語言、預設速度（每秒 3 格）、提示文字與方向燈方塊。新增、修改、刪除與方向燈都立即生效；改 `config.yml` 後用 `/escalator reload`。手扶梯存在 `escalators.yml`。
 
 ## 限制
 
-- 尚無轉彎、方向顯示方塊與紅石開關。
+- 尚無轉彎與紅石開關。
 - 只在已載入且世界有玩家時運作。
 
 ## 建置

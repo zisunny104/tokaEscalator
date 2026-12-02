@@ -16,7 +16,40 @@ final class Escalators {
     static final double MIN_SPEED = 0.5, MAX_SPEED = 6;
 
     /** @param speed blocks per second, 0 for the configured default */
-    record Escalator(String world, Path path, double speed) {
+    record Escalator(String world, Path path, double speed, List<Light> lights) {
+        Escalator(String world, Path path, double speed) {
+            this(world, path, speed, List.of());
+        }
+
+        Escalator withPath(Path other) {
+            return new Escalator(world, other, speed, lights);
+        }
+
+        Escalator withSpeed(double other) {
+            return new Escalator(world, path, other, lights);
+        }
+
+        Escalator withLights(List<Light> other) {
+            return new Escalator(world, path, speed, List.copyOf(other));
+        }
+    }
+
+    /** A direction indicator block beside the lower end or the upper end. */
+    record Light(int x, int y, int z, boolean top) {
+        static Light parse(String text) {
+            String[] part = text.split(",");
+            try {
+                return part.length == 4 ? new Light(Integer.parseInt(part[0].trim()), Integer.parseInt(part[1].trim()),
+                        Integer.parseInt(part[2].trim()), part[3].trim().equals("top")) : null;
+            } catch (NumberFormatException wrong) {
+                return null;
+            }
+        }
+
+        @Override
+        public String toString() {
+            return x + "," + y + "," + z + "," + (top ? "top" : "bottom");
+        }
     }
 
     private final File file;
@@ -55,7 +88,8 @@ final class Escalators {
                 path = path(a, b, one.getString("axis").equals("x"), shape, one.getBoolean("down"));
             }
             double speed = one.getDouble("speed", 0);
-            if (path != null) all.put(name, new Escalator(one.getString("world"), path, speed <= 0 ? 0 : clampSpeed(speed)));
+            var lights = one.getStringList("lights").stream().map(Light::parse).filter(java.util.Objects::nonNull).toList();
+            if (path != null) all.put(name, new Escalator(one.getString("world"), path, speed <= 0 ? 0 : clampSpeed(speed), lights));
         }
     }
 
@@ -123,6 +157,7 @@ final class Escalators {
             one.put("shape", p.shape());
             one.put("down", p.down());
             one.put("speed", e.speed());
+            if (!e.lights().isEmpty()) one.put("lights", e.lights().stream().map(Light::toString).toList());
             data.put(name, one);
         });
         config.setAll(data);

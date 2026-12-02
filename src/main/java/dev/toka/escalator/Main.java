@@ -33,7 +33,13 @@ public final class Main extends PluginBase implements Listener {
         }
     }
 
+    /** A player who is about to click a block to add or remove a light. */
+    private record LightPick(String name, boolean top, boolean remove) {
+    }
+
     private final Map<UUID, Pick> picks = new HashMap<>();
+    private final Map<UUID, LightPick> lightPicks = new HashMap<>();
+    private final Map<UUID, Long> lastLightClick = new HashMap<>();
     private Messages messages;
     private Escalators escalators;
     private Carrier carrier;
@@ -53,6 +59,27 @@ public final class Main extends PluginBase implements Listener {
 
     Escalators escalators() {
         return escalators;
+    }
+
+    /** The text told to someone stepping on, from config.yml. */
+    String announcement(String way) {
+        String fallback = switch (way) {
+            case "up" -> "§e手扶梯上行，請緊握扶手，站穩踏階。";
+            case "down" -> "§e手扶梯下行，請緊握扶手，站穩踏階。";
+            default -> "§e電動步道，請緊握扶手，站穩踏階。";
+        };
+        return getConfig().getString("announce." + way, fallback);
+    }
+
+    /** Sets the indicator blocks of every escalator to match its direction. */
+    void lights() {
+        escalators.all().values().forEach(this::lights);
+    }
+
+    void lights(Escalators.Escalator escalator) {
+        if (escalator.lights().isEmpty()) return;
+        Lights.apply(getServer().getLevelByName(escalator.world()), escalator,
+                getConfig().getString("light.enter", Lights.ENTER), getConfig().getString("light.exit", Lights.EXIT));
     }
 
     double defaultSpeed() {
@@ -75,19 +102,25 @@ public final class Main extends PluginBase implements Listener {
                 case "help" -> messages.lines("help").forEach(sender::sendMessage);
                 case "create" -> create(sender, args.length > 1 ? args[1] : randomName());
                 case "cancel" -> {
-                    if (sender instanceof Player player) picks.remove(player.getUniqueId());
+                    if (sender instanceof Player player) {
+                        picks.remove(player.getUniqueId());
+                        lightPicks.remove(player.getUniqueId());
+                    }
                     tell(sender, "create.cancelled");
                 }
                 case "reverse" -> reverse(sender, args[1]);
                 case "speed" -> speed(sender, args[1], args[2]);
                 case "delete", "remove" -> delete(sender, args.length > 1 ? args[1] : null);
                 case "list" -> list(sender);
+                case "status" -> status(sender);
+                case "light" -> light(sender, args);
                 case "reload" -> {
                     reloadConfig();
                     messages.language(getConfig().getString("language", "zh-TW"));
                     messages.reload();
                     escalators.load();
                     carrier.forget();
+                    lights();
                     tell(sender, "reloaded");
                 }
                 default -> tell(sender, "cmd.usage");
@@ -126,7 +159,9 @@ public final class Main extends PluginBase implements Listener {
             tell(sender, "notFound", name);
             return;
         }
-        escalators.put(name, new Escalators.Escalator(old.world(), old.path().reversed(), old.speed()));
+        var reversed = old.withPath(old.path().reversed());
+        escalators.put(name, reversed);
+        lights(reversed);
         int rise = -old.path().rise();
         tell(sender, "reversed." + way(rise), name);
     }
@@ -148,7 +183,7 @@ public final class Main extends PluginBase implements Listener {
         tell(sender, escalators.remove(name) ? "deleted" : "notFound", name);
     }
 
-    private static String way(int rise) {
+    static String way(int rise) {
         return rise > 0 ? "up" : rise < 0 ? "down" : "flat";
     }
 
@@ -166,16 +201,123 @@ public final class Main extends PluginBase implements Listener {
                 return;
             }
         }
-        escalators.put(name, new Escalators.Escalator(old.world(), old.path(), speed));
+        escalators.put(name, old.withSpeed(speed));
         tell(sender, "speed.set", name, speed > 0 ? speed : defaultSpeed());
+    }
+
+    /** "ok", "broken" or "unloaded", and the first block that no longer fits. */
+    private record Health(String state, int[] wrong) {
+    }
+
+    private Health health(Escalators.Escalator e) {
+        var level = getServer().getLevelByName(e.world());
+        if (level == null || !Stairs.loaded(level, e.path())) return new Health("unloaded", null);
+        int[] wrong = Stairs.firstWrong(level, e.path());
+        return new Health(wrong == null ? "ok" : "broken", wrong);
+    }
+
+    private void status(CommandSender sender) {
+        int ok = 0, broken = 0, unloaded = 0, lights = 0;
+        var problems = new java.util.ArrayList<String>();
+        for (var entry : escalators.all().entrySet()) {
+            Health h = health(entry.getValue());
+            lights += entry.getValue().lights().size();
+            switch (h.state()) {
+                case "ok" -> ok++;
+                case "unloaded" -> unloaded++;
+                default -> {
+                    broken++;
+                    problems.add(messages.text("status.problem", entry.getKey(), h.wrong()[0], h.wrong()[1], h.wrong()[2]));
+                }
+            }
+        }
+        tell(sender, "status.line", escalators.all().size(), ok, broken, unloaded, lights, String.format(Locale.ROOT, "%.1f", defaultSpeed()));
+        problems.forEach(sender::sendMessage);
+    }
+
+    /** /escalator light <name> add <bottom|top> | remove | clear */
+    private void light(CommandSender sender, String[] args) {
+        var escalator = escalators.get(args[1]);
+        if (escalator == null) {
+            tell(sender, "notFound", args[1]);
+            return;
+        }
+        String name = args[1], action = args[2].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "clear" -> {
+                escalators.put(name, escalator.withLights(java.util.List.of()));
+                tell(sender, "light.cleared", name);
+            }
+            case "add", "remove" -> {
+                if (!(sender instanceof Player player)) {
+                    tell(sender, "cmd.playerOnly");
+                    return;
+                }
+                boolean remove = action.equals("remove");
+                String end = remove ? "bottom" : args[3].toLowerCase(Locale.ROOT);
+                if (!end.equals("bottom") && !end.equals("top")) {
+                    tell(sender, "cmd.usage");
+                    return;
+                }
+                if (!remove && escalator.lights().size() >= Lights.MAX) {
+                    tell(sender, "light.full", Lights.MAX);
+                    return;
+                }
+                picks.remove(player.getUniqueId());
+                lightPicks.put(player.getUniqueId(), new LightPick(name, end.equals("top"), remove));
+                tell(sender, remove ? "light.pickRemove" : "light.pickAdd", name, messages.text("end." + end));
+            }
+            default -> tell(sender, "cmd.usage");
+        }
+    }
+
+    /** Handles the click that adds or removes a light. */
+    private void lightClick(Player player, LightPick pick, cn.nukkit.block.Block block) {
+        // The client may send the same click twice.
+        long now = System.currentTimeMillis();
+        Long before = lastLightClick.put(player.getUniqueId(), now);
+        if (before != null && now - before < 300) return;
+        var escalator = escalators.get(pick.name());
+        lightPicks.remove(player.getUniqueId());
+        if (escalator == null) {
+            tell(player, "notFound", pick.name());
+            return;
+        }
+        var here = new Escalators.Light(block.getFloorX(), block.getFloorY(), block.getFloorZ(), pick.top());
+        var lights = new java.util.ArrayList<>(escalator.lights());
+        if (pick.remove()) {
+            boolean removed = lights.removeIf(l -> l.x() == here.x() && l.y() == here.y() && l.z() == here.z());
+            if (removed) escalators.put(pick.name(), escalator.withLights(lights));
+            tell(player, removed ? "light.removed" : "light.notLight", pick.name());
+            return;
+        }
+        if (!player.getLevel().getName().equals(escalator.world())) {
+            tell(player, "light.otherWorld", escalator.world());
+            return;
+        }
+        Path p = escalator.path();
+        for (int i = 0; i < p.steps(); i++)
+            for (int w = 0; w < p.width(); w++)
+                if (p.blockX(i, w) == here.x() && p.blockY(i) == here.y() && p.blockZ(i, w) == here.z()) {
+                    tell(player, "light.onStep");
+                    return;
+                }
+        if (lights.stream().anyMatch(l -> l.x() == here.x() && l.y() == here.y() && l.z() == here.z())) {
+            tell(player, "light.exists");
+            return;
+        }
+        lights.add(here);
+        var updated = escalator.withLights(lights);
+        escalators.put(pick.name(), updated);
+        lights(updated);
+        tell(player, "light.added", pick.name(), messages.text("end." + (pick.top() ? "top" : "bottom")), lights.size());
     }
 
     private void list(CommandSender sender) {
         if (escalators.all().isEmpty()) tell(sender, "list.none");
         escalators.all().forEach((name, e) -> {
-            var level = getServer().getLevelByName(e.world());
             Path p = e.path();
-            String state = level == null || !Stairs.loaded(level, p) ? "unloaded" : Stairs.firstWrong(level, p) == null ? "ok" : "broken";
+            String state = health(e).state();
             tell(sender, "list.line", name, e.world(), p.x(), p.y(), p.z(), messages.text(way(p.rise())),
                     p.steps(), p.width(), e.speed() > 0 ? e.speed() : defaultSpeed(), messages.text("state." + state));
         });
@@ -185,6 +327,12 @@ public final class Main extends PluginBase implements Listener {
     public void onClick(PlayerInteractEvent event) {
         if (event.getAction() != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
         Player player = event.getPlayer();
+        LightPick lightPick = lightPicks.get(player.getUniqueId());
+        if (lightPick != null) {
+            event.setCancelled(true);
+            lightClick(player, lightPick, event.getBlock());
+            return;
+        }
         Pick pick = picks.get(player.getUniqueId());
         if (pick == null) return;
         event.setCancelled(true);
@@ -236,5 +384,8 @@ public final class Main extends PluginBase implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         picks.remove(event.getPlayer().getUniqueId());
+        lightPicks.remove(event.getPlayer().getUniqueId());
+        lastLightClick.remove(event.getPlayer().getUniqueId());
+        carrier.leave(event.getPlayer().getUniqueId());
     }
 }

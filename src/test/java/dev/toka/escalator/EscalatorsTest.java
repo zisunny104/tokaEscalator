@@ -45,5 +45,14 @@ public class EscalatorsTest {
         Escalators again = new Escalators(file);
         assertEquals(old, again.get("old").path());
         assertEquals(wide, again.get("wide").path());
+
+        var lights = List.of(new Escalators.Light(1, 64, -1, false), new Escalators.Light(5, 69, 0, true));
+        again.put("old", again.get("old").withLights(lights));
+        Escalators lit = new Escalators(file);
+        assertEquals(lights, lit.get("old").lights());
+        assertEquals(List.of(), lit.get("wide").lights());
+        assertEquals(true, Lights.entrance(lit.get("old"), lights.get(0)));
+        assertEquals(false, Lights.entrance(lit.get("old"), lights.get(1)));
+        assertEquals(false, Lights.entrance(lit.get("old").withPath(old.reversed()), lights.get(0)));
     }
 }

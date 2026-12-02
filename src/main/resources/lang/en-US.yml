@@ -5,6 +5,8 @@ help:
   - "§e/escalator reverse <name> §7- §bswap direction"
   - "§e/escalator speed <name> <blocks per second|default> §7- §bset speed"
   - "§e/escalator delete [name] §7- §bdelete; without a name, the one underfoot (or remove)"
+  - "§e/escalator light <name> add <bottom|top> §7- §bthen right-click a block as a direction light (green at the entrance, red at the exit)"
+  - "§e/escalator light <name> remove|clear §7- §bright-click one to remove / remove all"
   - "§e/escalator list|reload §7- §blist / reload"
 cmd:
   noPermission: "§cYou do not have permission."
@@ -47,4 +49,21 @@ deleted: "§aDeleted ${0}."
 delete:
   none: "§cNo escalator underfoot. Stand on it, or use /escalator delete <name>."
   many: "§cSeveral escalators here: ${0}. Give a name."
+end:
+  bottom: "lower end"
+  top: "upper end"
+status:
+  line: "§fEscalators ${0} | §arunning ${1}§f | §cfloor incomplete ${2}§f | §8not loaded ${3}§f | lights ${4} | default ${5} blocks/s"
+  problem: "§c${0}: the block at ${1} ${2} ${3} does not fit."
+light:
+  pickAdd: "§eRight-click a block to be the direction light at the ${1} of ${0} (it becomes an indicator block). /escalator cancel to stop."
+  pickRemove: "§eRight-click a direction light of ${0} to remove. /escalator cancel to stop."
+  added: "§aAdded a direction light at the ${1} of ${0}, ${2} in all."
+  removed: "§aRemoved a light of ${0}; the block stays."
+  notLight: "§cThat is not a light of ${0}."
+  cleared: "§aRemoved all lights of ${0}; the blocks stay."
+  exists: "§cThat block is already a light."
+  onStep: "§cYou cannot use a step of the escalator."
+  otherWorld: "§cClick in world ${0}."
+  full: "§cAt most ${0} lights."
 reloaded: "§aReloaded."
