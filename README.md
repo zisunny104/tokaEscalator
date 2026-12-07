@@ -1,8 +1,10 @@
 # tokaEscalator
 
-手扶梯插件：樓梯與平段自己蓋，指定兩端後，站上去就往終點移動。
+手扶梯插件：自行建造樓梯與平段，指定兩端後，站上去即往終點移動。
 
-## 蓋法
+[English](#english)
+
+## 建造
 
 - 一條直線，不轉彎，上方留兩格淨空。
 - 斜段用正放樓梯，朝上坡方向，每往前一格升一階。
@@ -20,7 +22,7 @@
 
 ## 搭乘
 
-- 只在兩端點選的範圍內移動，範圍外自己走。
+- 只在兩端點選的範圍內移動，範圍外不移動。
 - 蹲下可停住。
 - 玩家、生物與掉落物都會運送；飛行中與旁觀者除外。
 - 方塊有缺就暫停，補好後自動恢復。
@@ -61,6 +63,69 @@
 - 尚無轉彎與紅石開關。
 - 只在已載入且世界有玩家時運作。
 
-## 建置
+## 依賴
 
-`build.ps1`
+### 必要
+
+| 項目 | 用途 |
+| --- | --- |
+| Nukkit | 伺服器核心 |
+
+### 選用
+
+無。
+
+jar 內已包含，不需另外安裝：tokaI18n（GPL-3.0）、SnakeYAML（Apache-2.0）。
+
+Java 版本見 `pom.xml`。建置：`build.ps1`。
+
+## 授權
+
+以 [GNU General Public License v3.0](LICENSE) 授權。
+
+Copyright © zisunny104 與貢獻者。
+
+---
+
+# English
+
+Escalators and moving walkways on player-built blocks for Nukkit: build stairs and flat parts, mark both ends, and anyone standing on it is carried towards the end.
+
+Set `language: en-US` in `config.yml` for English in-game text.
+
+## Build
+
+- One straight line with two blocks of headroom, 1 to 5 blocks wide.
+- Slopes use upright stairs facing uphill; flat parts use full blocks or slabs.
+
+Run `/escalator create [name]`, right-click the first block, then the last one (the diagonal corner for wide escalators). The click order sets the direction. Sneak to stop while riding.
+
+## Commands
+
+Permission `tokaescalator.admin` (OP by default), alias `/esc`. Riding needs no permission.
+
+| Command | Purpose |
+|---|---|
+| `create [name]`, `cancel` | Create or abort |
+| `reverse <name>`, `speed <name> <0.5–6\|default>` | Direction and speed |
+| `delete [name]` | Delete; blocks stay |
+| `light <name> add <bottom\|top>`, `remove`, `clear` | Direction lights |
+| `list`, `status`, `reload` | Inspect and reload |
+
+## Dependencies
+
+**Required**
+
+| Item | Used for |
+|---|---|
+| Nukkit | Server core |
+
+**Optional**
+
+None.
+
+Bundled libraries are listed in the Chinese section above. Java version: see `pom.xml`. Build: `build.ps1`.
+
+## License
+
+[GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
