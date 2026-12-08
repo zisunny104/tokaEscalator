@@ -8,7 +8,7 @@
 
 - 一條直線，不轉彎，上方留兩格淨空。
 - 斜段用正放樓梯，朝上坡方向，每往前一格升一階。
-- 首尾或中間可以有平段，用完整方塊或半磚（可只有一格；下端的半磚和第一階樓梯放在同一高度），上面可鋪地毯；整條全平就是步道，長邊為前進方向。
+- 首尾或中間可以有平段，用完整方塊、半磚或倒放樓梯（朝向不限；可只有一格；下端的半磚和第一階樓梯放在同一高度），上面可鋪地毯；整條全平就是步道，長邊為前進方向。
 - 寬 1 到 5 格，整條同方向。並排的上行與下行分開建立。
 - 扶手、裝飾與兩端平台不限，插件只看腳下的方塊。點到的平段也算在手扶梯內。
 
@@ -96,7 +96,7 @@ Set `language: en-US` in `config.yml` for English in-game text.
 ## Build
 
 - One straight line with two blocks of headroom, 1 to 5 blocks wide.
-- Slopes use upright stairs facing uphill; flat parts use full blocks or slabs.
+- Slopes use upright stairs facing uphill; flat parts use full blocks, slabs or upside-down stairs.
 
 Run `/escalator create [name]`, right-click the first block, then the last one (the diagonal corner for wide escalators). The click order sets the direction. Sneak to stop while riding.
 

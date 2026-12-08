@@ -112,7 +112,7 @@ public final class Main extends PluginBase implements Listener {
     }
 
     private void tell(CommandSender sender, String key, Object... args) {
-        sender.sendMessage(messages.text(key, args));
+        sender.sendMessage(messages.text("prefix") + messages.text(key, args));
     }
 
     @Override
@@ -254,7 +254,7 @@ public final class Main extends PluginBase implements Listener {
                 case "unloaded" -> unloaded++;
                 default -> {
                     broken++;
-                    problems.add(messages.text("status.problem", entry.getKey(), h.wrong()[0], h.wrong()[1], h.wrong()[2]));
+                    problems.add(messages.text("prefix") + messages.text("status.problem", entry.getKey(), h.wrong()[0], h.wrong()[1], h.wrong()[2]));
                 }
             }
         }

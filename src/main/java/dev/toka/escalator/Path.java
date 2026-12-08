@@ -18,7 +18,7 @@ record Path(int x, int y, int z, int dx, int dz, int across, String shape, boole
 
     /** What the world has at a block. */
     interface Cells {
-        /** STAIR for an upright stair climbing towards (upX, upZ), FLAT for a full block or top slab, SLAB for a bottom slab, otherwise NONE. */
+        /** STAIR for an upright stair climbing towards (upX, upZ), FLAT for a full block, top slab or upside-down stair, SLAB for a bottom slab, otherwise NONE. */
         char at(int x, int y, int z, int upX, int upZ);
     }
 

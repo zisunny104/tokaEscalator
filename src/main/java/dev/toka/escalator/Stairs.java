@@ -17,14 +17,17 @@ final class Stairs {
     static Path.Cells cells(Level level) {
         return (x, y, z, upX, upZ) -> {
             Block block = level.getBlock(x, y, z);
-            if (block instanceof BlockStairs) {
-                BlockFace high = DIRECTIONS[block.getDamage() & 0x03];
-                boolean fits = (block.getDamage() & 0x04) == 0 && high.getXOffset() == upX && high.getZOffset() == upZ;
-                return fits ? Path.STAIR : Path.NONE;
-            }
+            if (block instanceof BlockStairs) return stair(block.getDamage(), upX, upZ);
             double top = top(block);
             return near(top, 1) ? Path.FLAT : near(top, 0.5) ? Path.SLAB : Path.NONE;
         };
+    }
+
+    /** An upside-down stair has a level top, so it is flat floor whichever way it faces. */
+    static char stair(int meta, int upX, int upZ) {
+        if ((meta & 0x04) != 0) return Path.FLAT;
+        BlockFace high = DIRECTIONS[meta & 0x03];
+        return high.getXOffset() == upX && high.getZOffset() == upZ ? Path.STAIR : Path.NONE;
     }
 
     /** How far above its position the top of a block that can be stood on lies, 0 for none. */

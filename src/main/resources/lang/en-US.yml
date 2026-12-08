@@ -1,3 +1,4 @@
+prefix: "§7[Escalator]§r "
 help:
   - "§e=== Escalators ==="
   - "§e/escalator create [name] §7- §bright-click the start block, then the end block"
@@ -21,7 +22,7 @@ create:
   notFloor: "§cRight-click a stair, block, slab or carpet."
   badSize: "§cAt most ${0} long and ${1} wide. Right-click the end again."
   ambiguous: "§cA flat square has no direction; make one side longer. Right-click the end again."
-  wrongStep: "§c${0} ${1} ${2} does not fit: use an upright stair facing uphill or a block or slab at the same height. Fix it, then right-click the end again."
+  wrongStep: "§c${0} ${1} ${2} does not fit: use an upright stair facing uphill or a block, slab or upside-down stair at the same height. Fix it, then right-click the end again."
   overlap: "§cOverlaps escalator ${0}."
   done:
     up: "§aCreated upward escalator ${0}, ${1} long and ${2} wide."
