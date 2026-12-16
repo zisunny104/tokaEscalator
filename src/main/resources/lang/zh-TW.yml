@@ -68,3 +68,7 @@ light:
   otherWorld: "§c請在 ${0} 世界點選。"
   full: "§c方向燈最多 ${0} 個。"
 reloaded: "§a已重新讀取。"
+registration:
+  escalator:
+    description: "手扶梯"
+    usage: "/escalator help"

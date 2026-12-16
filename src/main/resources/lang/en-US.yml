@@ -68,3 +68,7 @@ light:
   otherWorld: "§cClick in world ${0}."
   full: "§cAt most ${0} lights."
 reloaded: "§aReloaded."
+registration:
+  escalator:
+    description: "Escalators"
+    usage: "/escalator help"

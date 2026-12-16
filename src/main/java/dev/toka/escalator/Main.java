@@ -48,6 +48,7 @@ public final class Main extends PluginBase implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         messages = new Messages(getClass().getClassLoader(), getDataFolder().toPath(), getConfig().getString("language", "zh-TW"), getLogger()::warning);
+        registerCommand("escalator", null, messages.text("registration.escalator.description"), messages.text("registration.escalator.usage"), "esc");
         escalators = new Escalators(new File(getDataFolder(), "escalators.yml"));
         carrier = new Carrier(this);
         getServer().getPluginManager().registerEvents(this, this);
@@ -414,5 +415,16 @@ public final class Main extends PluginBase implements Listener {
         lightPicks.remove(event.getPlayer().getUniqueId());
         lastLightClick.remove(event.getPlayer().getUniqueId());
         carrier.leave(event.getPlayer().getUniqueId());
+    }
+
+    /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
+    private void registerCommand(String name, String permission, String description, String usage, String... aliases) {
+        if (getCommand(name) != null) return;
+        var command = new cn.nukkit.command.PluginCommand<>(name, this);
+        command.setDescription(description);
+        command.setUsage(usage);
+        if (permission != null) command.setPermission(permission);
+        if (aliases.length > 0) command.setAliases(aliases);
+        getServer().getCommandMap().register(getDescription().getName(), command);
     }
 }
