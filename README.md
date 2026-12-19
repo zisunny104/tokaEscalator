@@ -63,6 +63,8 @@
 - 尚無轉彎與紅石開關。
 - 只在已載入且世界有玩家時運作。
 
+補齊只列 `delete`，`remove` 仍可手動輸入；燈光的 `remove` 與 `clear` 用途不同。
+
 ## 依賴
 
 ### 必要
@@ -129,6 +131,3 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## License
 
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
-
-
-指令補齊只列標準寫法，既有的同義簡寫仍可手動輸入；大量名稱可繼續輸入以縮小清單，實際顯示行數由客戶端決定。
