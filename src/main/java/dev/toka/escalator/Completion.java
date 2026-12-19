@@ -30,8 +30,8 @@ final class Completion {
                 CommandParameter.newType("name", true, CommandParamType.STRING)});
         var name = named("name", "TokaEscalatorName", names);
         // Without a name, the one stood on is deleted.
-        forms.add(new CommandParameter[]{word("action", "TokaEscalatorDelete", "delete", "remove")});
-        forms.add(new CommandParameter[]{word("action", "TokaEscalatorDeleteNamed", "delete", "remove"), name});
+        forms.add(new CommandParameter[]{word("action", "TokaEscalatorDelete", "delete")});
+        forms.add(new CommandParameter[]{word("action", "TokaEscalatorDeleteNamed", "delete"), name});
         forms.add(new CommandParameter[]{word("action", "TokaEscalatorReverse", "reverse"), name});
         var speed = word("action", "TokaEscalatorSpeed", "speed");
         forms.add(new CommandParameter[]{speed, name, CommandParameter.newType("speed", CommandParamType.FLOAT)});
