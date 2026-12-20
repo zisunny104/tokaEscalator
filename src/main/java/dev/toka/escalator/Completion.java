@@ -25,6 +25,7 @@ final class Completion {
         if (names.equals(shown) || !(plugin.getCommand("escalator") instanceof Command command)) return;
         shown = names;
         var forms = new ArrayList<CommandParameter[]>();
+        forms.add(new CommandParameter[]{word("action", "TokaEscalatorHelpPage", "help"), CommandParameter.newType("page", true, CommandParamType.INT)});
         forms.add(new CommandParameter[]{word("action", "TokaEscalatorBasic", "help", "list", "status", "cancel", "reload")});
         forms.add(new CommandParameter[]{word("action", "TokaEscalatorCreate", "create"),
                 CommandParameter.newType("name", true, CommandParamType.STRING)});

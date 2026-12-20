@@ -137,3 +137,5 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 
 `/escalator` 顯示插件簡介與可用入口，`/escalator help` 查看完整指令說明。
 後台使用文字指令；視窗需在遊戲內開啟。
+
+`/escalator help [頁碼]` 每頁最多六項，依原有權限顯示說明。

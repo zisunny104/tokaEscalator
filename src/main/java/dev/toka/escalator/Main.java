@@ -130,7 +130,14 @@ public final class Main extends PluginBase implements Listener {
         String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         try {
             switch (action) {
-                case "help" -> messages.lines("help").forEach(sender::sendMessage);
+                case "help" -> {
+                    if(args.length>2){tell(sender,"entry.help");return true;}
+                    var lines=new java.util.ArrayList<>(messages.lines("help"));
+                    if(!lines.isEmpty())sender.sendMessage(lines.removeFirst());
+                    var page=dev.toka.i18n.Pager.of(lines,6,dev.toka.i18n.Pager.parse(args.length>1?args[1]:null,1));
+                    page.lines().forEach(sender::sendMessage);
+                    tell(sender,"entry.page",page.page(),page.pages());
+                }
                 case "create" -> create(sender, args.length > 1 ? args[1] : randomName());
                 case "cancel" -> {
                     if (sender instanceof Player player) {
