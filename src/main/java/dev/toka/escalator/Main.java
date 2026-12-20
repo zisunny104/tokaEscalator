@@ -122,6 +122,11 @@ public final class Main extends PluginBase implements Listener {
             tell(sender, "cmd.noPermission");
             return true;
         }
+        if (args.length == 0) {
+            tell(sender,"entry.description");
+            tell(sender,"entry.help");
+            return true;
+        }
         String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         try {
             switch (action) {

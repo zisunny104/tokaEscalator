@@ -131,3 +131,9 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## License
 
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
+
+
+## 指令入口
+
+`/escalator` 顯示插件簡介與可用入口，`/escalator help` 查看完整指令說明。
+後台使用文字指令；視窗需在遊戲內開啟。

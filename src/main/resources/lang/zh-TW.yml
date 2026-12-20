@@ -72,3 +72,9 @@ registration:
   escalator:
     description: "手扶梯"
     usage: "/escalator help"
+
+
+entry:
+  description: '手扶梯建造、路線設定與運行管理。'
+  help: '/escalator help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'

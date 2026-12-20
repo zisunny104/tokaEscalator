@@ -72,3 +72,9 @@ registration:
   escalator:
     description: "Escalators"
     usage: "/escalator help"
+
+
+entry:
+  description: 'Escalator construction, routes and operation.'
+  help: '/escalator help View commands'
+  playerOnly: 'This command is only available in game.'
