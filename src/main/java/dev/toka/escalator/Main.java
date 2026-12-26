@@ -127,7 +127,7 @@ public final class Main extends PluginBase implements Listener {
             tell(sender,"entry.help");
             return true;
         }
-        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        String action = args[0].toLowerCase(Locale.ROOT);
         try {
             switch (action) {
                 case "help" -> {

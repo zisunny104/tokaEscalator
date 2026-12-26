@@ -77,5 +77,4 @@ registration:
 entry:
   description: 'Escalator construction, routes and operation.'
   help: '/escalator help View commands'
-  playerOnly: 'This command is only available in game.'
   page: 'Page ${0}/${1} · /escalator help <page>'

@@ -52,11 +52,12 @@
 | `/escalator light <名稱> add <bottom\|top>`、`remove`、`clear` | 方向燈 |
 | `/escalator list` | 列出與狀態 |
 | `/escalator status` | 手扶梯數、各狀態數、方向燈數與不符的方塊座標 |
-| `/escalator reload` | 重新讀取 |
+| `/escalator reload` | 重新讀取設定、語言與手扶梯 |
+| `/escalator help [頁]` | 指令說明，每頁六項 |
 
 ## 設定
 
-`config.yml`：語言、預設速度（每秒 3 格）、提示文字與方向燈方塊。新增、修改、刪除與方向燈都立即生效；改 `config.yml` 後用 `/escalator reload`。手扶梯存在 `escalators.yml`。
+`config.yml`：語言、預設速度（每秒 3 格）、提示文字與方向燈方塊。新增、修改、刪除與方向燈都立即生效；改 `config.yml` 後用 `/escalator reload`。手扶梯存在 `escalators.yml`，手動修改這個檔案會在數秒內自動讀取。
 
 ## 限制
 
@@ -112,7 +113,7 @@ Permission `tokaescalator.admin` (OP by default), alias `/esc`. Riding needs no 
 | `reverse <name>`, `speed <name> <0.5–6\|default>` | Direction and speed |
 | `delete [name]` | Delete; blocks stay |
 | `light <name> add <bottom\|top>`, `remove`, `clear` | Direction lights |
-| `list`, `status`, `reload` | Inspect and reload |
+| `list`, `status`, `reload`, `help [page]` | Inspect, reload, help |
 
 ## Dependencies
 
@@ -136,6 +137,4 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## 指令入口
 
 `/escalator` 顯示插件簡介與可用入口，`/escalator help` 查看完整指令說明。
-後台使用文字指令；視窗需在遊戲內開啟。
-
-`/escalator help [頁碼]` 每頁最多六項，依原有權限顯示說明。
+所有指令都需要 `tokaescalator.admin`；`create` 與 `light` 的 `add`、`remove` 要在遊戲內點選方塊，其餘可在後台使用。
